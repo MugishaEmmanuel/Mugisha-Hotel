@@ -1,0 +1,667 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Mugisha Hotel</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: Arial, sans-serif; color: #333; line-height: 1.6; }
+
+ header {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  background: rgba(0, 0, 0, 0.3);  /* transparent-ish instead of solid */
+  color: white;
+  padding: 20px 40px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  z-index: 10;  /* keeps it above the hero image */
+}
+  header h1 { font-size: 24px; }
+  nav a {
+    color: white;
+    text-decoration: none;
+    margin-left: 20px;
+  }
+  nav a:hover { text-decoration: underline; }
+
+  .hero {
+  background-image: url("images/back2.jpg");
+  min-height: 90vh;
+  background-size: cover;       /* scales the image to fill the whole box */
+  background-position: center;  /* keeps the image centered, not cropped oddly */
+  background-repeat: no-repeat; /* stops it from tiling/repeating */
+  color: white;
+  text-align: center;
+  padding: 100px 20px;
+}
+
+.hero h2, .hero p {
+  text-shadow: 2px 2px 8px rgba(0, 0, 0, 0.8);
+}
+
+  .hero h2 { font-size: 40px; margin-bottom: 15px; }
+  .hero p { font-size: 18px; margin-bottom: 25px; }
+  .btn {
+    display: inline-block;
+    background: #e67e22;
+    color: white;
+    padding: 12px 28px;
+    text-decoration: none;
+    border-radius: 4px;
+    border: none;
+    cursor: pointer;
+    font-size: 16px;
+    font-family: inherit;
+  }
+  .btn:hover { background: #d35400; }
+
+  section {
+    padding: 60px 40px;
+    max-width: 1000px;
+    margin: 0 auto;
+  }
+  section h2 {
+    text-align: center;
+    margin-bottom: 30px;
+    color: #2c3e50;
+  }
+
+  .rooms {
+    display: flex;
+    gap: 20px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  /* Room cards are now clickable links styled to look like cards */
+  .room {
+    display: block;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    overflow: hidden;
+    width: 280px;
+    text-align: center;
+    text-decoration: none;
+    color: #333;
+    background: white;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    cursor: pointer;
+  }
+  .room:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 18px rgba(0,0,0,0.15);
+  }
+  .room img {
+    width: 100%;
+    height: 180px;
+    object-fit: cover;
+    display: block;
+  }
+  .room-info { padding: 20px; }
+  .room h3 { margin-bottom: 10px; color: #2c3e50; }
+  .price { font-weight: bold; color: #e67e22; margin-top: 10px; }
+  .book-hint {
+    display: block;
+    margin-top: 12px;
+    font-size: 13px;
+    color: #e67e22;
+    font-weight: bold;
+  }
+
+  /* Gallery section */
+  .gallery {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 15px;
+  }
+  .gallery img {
+    width: 100%;
+    height: 180px;
+    object-fit: cover;
+    border-radius: 6px;
+    display: block;
+  }
+
+  /* Booking form */
+  .booking {
+    background: #fafafa;
+  }
+  .booking-form {
+    max-width: 500px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    background: white;
+    padding: 30px;
+    border-radius: 6px;
+    border: 1px solid #ddd;
+  }
+  .booking-form label {
+    font-weight: bold;
+    font-size: 14px;
+    color: #2c3e50;
+    margin-bottom: 4px;
+    display: block;
+  }
+  .booking-form input,
+  .booking-form select {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    font-size: 14px;
+    font-family: inherit;
+  }
+  .booking-form .btn {
+    align-self: center;
+    margin-top: 10px;
+  }
+  .booking-confirmation {
+    display: none;
+    text-align: center;
+    max-width: 500px;
+    margin: 0 auto;
+    background: #eafaf1;
+    border: 1px solid #2ecc71;
+    border-radius: 6px;
+    padding: 20px;
+    color: #1e8449;
+    font-weight: bold;
+  }
+
+  /* About Us section */
+  #about {
+    max-width: 1100px;
+  }
+  .about-wrap {
+    display: flex;
+    align-items: center;
+    gap: 50px;
+    flex-wrap: wrap;
+  }
+  .about-image {
+    position: relative;
+    flex: 1 1 380px;
+  }
+  .about-image img {
+    width: 100%;
+    height: 380px;
+    object-fit: cover;
+    border-radius: 10px;
+    box-shadow: 0 12px 30px rgba(44, 62, 80, 0.25);
+    display: block;
+  }
+  .about-badge {
+    position: absolute;
+    bottom: -18px;
+    right: -18px;
+    background: #e67e22;
+    color: white;
+    width: 100px;
+    height: 100px;
+    border-radius: 50%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    box-shadow: 0 6px 16px rgba(0,0,0,0.25);
+    font-weight: bold;
+    line-height: 1.2;
+  }
+  .about-badge span:first-child { font-size: 22px; }
+  .about-badge span:last-child { font-size: 11px; font-weight: normal; text-transform: uppercase; letter-spacing: 0.5px; }
+
+  .about-content {
+    flex: 1 1 420px;
+  }
+  .about-content .eyebrow {
+    color: #e67e22;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    font-size: 13px;
+    font-weight: bold;
+    display: block;
+    margin-bottom: 8px;
+  }
+  .about-content h2 {
+    text-align: left;
+    margin-bottom: 15px;
+  }
+  .about-content p {
+    color: #555;
+    margin-bottom: 20px;
+  }
+
+  .about-stats {
+    display: flex;
+    gap: 30px;
+    margin-bottom: 25px;
+    flex-wrap: wrap;
+  }
+  .about-stats div {
+    border-left: 3px solid #e67e22;
+    padding-left: 12px;
+  }
+  .about-stats .num {
+    display: block;
+    font-size: 26px;
+    font-weight: bold;
+    color: #2c3e50;
+  }
+  .about-stats .label {
+    font-size: 13px;
+    color: #777;
+  }
+
+  .about-quote {
+    background: #f4f4f4;
+    border-left: 4px solid #e67e22;
+    padding: 15px 20px;
+    font-style: italic;
+    color: #444;
+    border-radius: 0 6px 6px 0;
+  }
+  .about-quote .who {
+    display: block;
+    margin-top: 8px;
+    font-style: normal;
+    font-weight: bold;
+    font-size: 13px;
+    color: #2c3e50;
+  }
+
+  @media (max-width: 700px) {
+    .about-content h2, .about-content .eyebrow { text-align: center; }
+  }
+
+  /* Contact Us section */
+  .contact {
+    background: #f4f4f4;
+    text-align: left;
+  }
+  .contact h2 { text-align: center; }
+  .contact-wrap {
+    display: flex;
+    gap: 40px;
+    flex-wrap: wrap;
+    align-items: flex-start;
+  }
+  .contact-cards {
+    flex: 1 1 260px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+  .contact-card {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    background: white;
+    padding: 18px 20px;
+    border-radius: 8px;
+    box-shadow: 0 3px 10px rgba(44,62,80,0.08);
+  }
+  .contact-card .icon {
+    flex-shrink: 0;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: #e67e22;
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .contact-card .icon svg { width: 20px; height: 20px; }
+  .contact-card h4 {
+    color: #2c3e50;
+    font-size: 15px;
+    margin-bottom: 3px;
+  }
+  .contact-card p { margin: 0; color: #666; font-size: 14px; }
+
+  .contact-form {
+    flex: 1 1 320px;
+    background: white;
+    padding: 25px 30px;
+    border-radius: 8px;
+    box-shadow: 0 3px 10px rgba(44,62,80,0.08);
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .contact-form h3 {
+    color: #2c3e50;
+    margin-bottom: 4px;
+  }
+  .contact-form input,
+  .contact-form textarea {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    font-size: 14px;
+    font-family: inherit;
+    resize: vertical;
+  }
+  .contact-form .btn { align-self: flex-start; }
+
+  /* Footer */
+  footer {
+    background: #2c3e50;
+    color: #ccd6dd;
+    padding: 0;
+  }
+  .footer-main {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 50px 40px 30px;
+    display: flex;
+    gap: 40px;
+    flex-wrap: wrap;
+  }
+  .footer-col { flex: 1 1 220px; }
+  .footer-col h3 {
+    color: white;
+    font-size: 18px;
+    margin-bottom: 14px;
+  }
+  .footer-col h4 {
+    color: white;
+    font-size: 14px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 14px;
+  }
+  .footer-col p { font-size: 14px; color: #ccd6dd; margin-bottom: 8px; }
+  .footer-col ul { list-style: none; }
+  .footer-col ul li { margin-bottom: 10px; }
+  .footer-col ul a {
+    color: #ccd6dd;
+    text-decoration: none;
+    font-size: 14px;
+    transition: color 0.2s ease;
+  }
+  .footer-col ul a:hover { color: #e67e22; }
+
+  .footer-social { display: flex; gap: 12px; margin-top: 6px; }
+  .footer-social a {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.08);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    transition: background 0.2s ease;
+  }
+  .footer-social a:hover { background: #e67e22; }
+  .footer-social svg { width: 16px; height: 16px; }
+
+  .footer-bottom {
+    border-top: 1px solid rgba(255,255,255,0.1);
+    text-align: center;
+    padding: 18px 20px;
+    font-size: 13px;
+    color: #99a9b5;
+  }
+</style>
+</head>
+<body>
+
+  <header>
+    <h1>Mugisha Hotel</h1>
+    <nav>
+      <a href="#rooms">Rooms</a>
+      <a href="#gallery">Gallery</a>
+      <a href="#about">About</a>
+      <a href="#contact">Contact</a>
+    </nav>
+  </header>
+
+  <div class="hero">
+    <h2>Welcome to Mugisha Hotel</h2>
+    <p>Comfort and relaxation in the heart of the city.</p>
+    <a href="#booking" class="btn">Book Now</a>
+  </div>
+
+  <section id="rooms">
+    <h2>Our Rooms</h2>
+    <div class="rooms">
+
+      <a class="room" href="#booking" onclick="selectRoom('Standard Room')">
+        <img src="images/room1.jpg" alt="Standard Room">
+        <div class="room-info">
+          <h3>Standard Room</h3>
+          <p>Cozy room with all essentials for a comfortable stay.</p>
+          <p class="price">$80/night</p>
+          <span class="book-hint">Click to book &rarr;</span>
+        </div>
+      </a>
+
+      <a class="room" href="#booking" onclick="selectRoom('Deluxe Room')">
+        <img src="images/room2.jpg" alt="Deluxe Room">
+        <div class="room-info">
+          <h3>Deluxe Room</h3>
+          <p>Spacious room with a city view and extra amenities.</p>
+          <p class="price">$120/night</p>
+          <span class="book-hint">Click to book &rarr;</span>
+        </div>
+      </a>
+
+      <a class="room" href="#booking" onclick="selectRoom('Suite')">
+        <img src="images/roo.jpg" alt="Suite">
+        <div class="room-info">
+          <h3>Suite</h3>
+          <p>Luxury suite with living area and premium service.</p>
+          <p class="price">$200/night</p>
+          <span class="book-hint">Click to book &rarr;</span>
+        </div>
+      </a>
+
+    </div>
+  </section>
+
+  <section id="gallery">
+    <h2>Hotel Gallery</h2>
+    <div class="gallery">
+      <img src="images/hotelloby.jpg" alt="Hotel Lobby">
+      <img src="images/hotelpool.jpg" alt="Hotel Pool">
+      <img src="images/hotelrestaur.jpg" alt="Hotel Restaurant">
+      <img src="images/hotelexter.jpg" alt="Hotel Exterior">
+      <img src="images/hotelgarden.jpg" alt="Hotel Garden">
+      <img src="images/hotellounge.jpg" alt="Hotel Lounge">
+    </div>
+  </section>
+
+  <section id="booking" class="booking">
+    <h2>Book Your Stay</h2>
+    <form class="booking-form" id="bookingForm">
+      <div>
+        <label for="roomType">Room Type</label>
+        <select id="roomType" name="roomType" required>
+          <option value="Standard Room">Standard Room - $80/night</option>
+          <option value="Deluxe Room">Deluxe Room - $120/night</option>
+          <option value="Suite">Suite - $200/night</option>
+        </select>
+      </div>
+      <div>
+        <label for="fullName">Full Name</label>
+        <input type="text" id="fullName" name="fullName" placeholder="Your full name" required>
+      </div>
+      <div>
+        <label for="email">Email</label>
+        <input type="email" id="email" name="email" placeholder="you@example.com" required>
+      </div>
+      <div>
+        <label for="phone">Phone Number</label>
+        <input type="tel" id="phone" name="phone" placeholder="+254 7XX XXX XXX" required>
+      </div>
+      <div>
+        <label for="checkin">Check-in Date</label>
+        <input type="date" id="checkin" name="checkin" required>
+      </div>
+      <div>
+        <label for="checkout">Check-out Date</label>
+        <input type="date" id="checkout" name="checkout" required>
+      </div>
+      <button type="submit" class="btn">Confirm Booking</button>
+    </form>
+
+    <div class="booking-confirmation" id="bookingConfirmation">
+      Thank you! Your booking request has been received. We'll contact you shortly to confirm.
+    </div>
+  </section>
+
+  <section id="about">
+    <div class="about-wrap">
+      <div class="about-image">
+        <img src="images/aboutus.jpg" alt="Mugisha Hotel building">
+        <div class="about-badge">
+          <span>20+</span>
+          <span>Years</span>
+        </div>
+      </div>
+
+      <div class="about-content">
+        <span class="eyebrow">Our Story</span>
+        <h2>About Mugisha Hotel</h2>
+        <p>Mugisha Hotel has been welcoming guests for over 20 years. What started as a small family-run guesthouse has grown into one of Nairobi's most trusted places to stay, without losing the personal touch that made us who we are.</p>
+        <p>We pride ourselves on friendly service, spotless rooms, and a prime location close to shops, restaurants, and public transport &mdash; everything you need, right where you need it.</p>
+
+        <div class="about-stats">
+          <div>
+            <span class="num">20+</span>
+            <span class="label">Years of Service</span>
+          </div>
+          <div>
+            <span class="num">3</span>
+            <span class="label">Room Categories</span>
+          </div>
+          <div>
+            <span class="num">24/7</span>
+            <span class="label">Front Desk Support</span>
+          </div>
+        </div>
+
+        <div class="about-quote">
+          "Every guest leaves feeling like family. That's not a slogan, it's how we've run this hotel since day one."
+          <span class="who">&mdash; Mugisha Hotel Management</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="contact" class="contact">
+    <h2>Contact Us</h2>
+    <div class="contact-wrap">
+
+      <div class="contact-cards">
+        <div class="contact-card">
+          <div class="icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>
+          </div>
+          <div>
+            <h4>Our Location</h4>
+            <p>Waiyaki Way, Nairobi, Kenya</p>
+          </div>
+        </div>
+
+        <div class="contact-card">
+          <div class="icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3 19.5 19.5 0 0 1-6-6 19.8 19.8 0 0 1-3-8.7A2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.3 1.9.6 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.5c.9.3 1.8.5 2.8.6a2 2 0 0 1 1.7 2z"/></svg>
+          </div>
+          <div>
+            <h4>Phone</h4>
+            <p>+254 700 000 000</p>
+          </div>
+        </div>
+
+        <div class="contact-card">
+          <div class="icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16v16H4z"/><path d="m4 5 8 7 8-7"/></svg>
+          </div>
+          <div>
+            <h4>Email</h4>
+            <p>info@mugishahotel.com</p>
+          </div>
+        </div>
+      </div>
+
+      <form class="contact-form">
+        <h3>Send Us a Message</h3>
+        <input type="text" placeholder="Your name" required>
+        <input type="email" placeholder="Your email" required>
+        <textarea rows="4" placeholder="Your message" required></textarea>
+        <button type="submit" class="btn">Send Message</button>
+      </form>
+
+    </div>
+  </section>
+
+  <footer>
+    <div class="footer-main">
+      <div class="footer-col">
+        <h3>Mugisha Hotel</h3>
+        <p>Comfort and relaxation in the heart of Nairobi. Welcoming guests for over 20 years.</p>
+        <div class="footer-social">
+          <a href="#" aria-label="Facebook">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M13.5 21v-8h2.7l.4-3.1h-3.1V8c0-.9.2-1.5 1.6-1.5h1.6V3.7C15.9 3.6 14.9 3.5 13.7 3.5c-2.4 0-4 1.5-4 4.1v2.3H7v3.1h2.7V21z"/></svg>
+          </a>
+          <a href="#" aria-label="Instagram">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="0.6" fill="currentColor" stroke="none"/></svg>
+          </a>
+          <a href="#" aria-label="Twitter">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M22 5.9c-.7.3-1.5.6-2.3.7a4 4 0 0 0 1.7-2.2c-.8.5-1.6.8-2.6 1a4 4 0 0 0-6.8 3.6A11.3 11.3 0 0 1 3.8 4.6a4 4 0 0 0 1.2 5.3c-.6 0-1.3-.2-1.8-.5v.1a4 4 0 0 0 3.2 3.9 4 4 0 0 1-1.8.1 4 4 0 0 0 3.7 2.8A8 8 0 0 1 2 18.4a11.3 11.3 0 0 0 6.1 1.8c7.3 0 11.3-6.1 11.3-11.3v-.5c.8-.6 1.4-1.3 1.9-2.1z"/></svg>
+          </a>
+        </div>
+      </div>
+
+      <div class="footer-col">
+        <h4>Quick Links</h4>
+        <ul>
+          <li><a href="#rooms">Rooms</a></li>
+          <li><a href="#gallery">Gallery</a></li>
+          <li><a href="#about">About</a></li>
+          <li><a href="#booking">Book Now</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-col">
+        <h4>Contact</h4>
+        <p>Waiyaki, Nairobi, Kenya</p>
+        <p>+254 700 000 000</p>
+        <p>info@mugishahotel.com</p>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <p>&copy; 2026 Mugisha Hotel. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <script>
+    // Pre-select the room type dropdown when a room card is clicked
+    function selectRoom(roomName) {
+      const select = document.getElementById('roomType');
+      select.value = roomName;
+    }
+
+    // Handle form submission (no backend yet, so we just show a confirmation message)
+    document.getElementById('bookingForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+      document.getElementById('bookingForm').style.display = 'none';
+      document.getElementById('bookingConfirmation').style.display = 'block';
+    });
+  </script>
+
+</body>
+</html>
